@@ -888,3 +888,175 @@ html.in-menu .brand--misxv{
 @media (max-width: 400px){
   :root{ --hero-title-top: 34; }
 }
+/* Paleta (ajusta a tus tonos si tienes variables globales) */
+:root{
+  --rosa: #e88baa;       /* principal del botón */
+  --rosa-600: #d06e92;   /* hover/focus */
+  --btn-fg: #ffffff;     /* texto de botón */
+}
+
+/* ids numéricos se escapan: #\35 */
+#\35 .sobre-envelope.btn{
+  display:inline-flex;
+  align-items:center;
+  gap:.6rem;
+  border: none;
+}
+
+/* Variante rosa sobre tu base .btn (sin !important; especificidad por id) */
+#\35 .btn.btn-rosa{
+  background-color: var(--rosa);
+  color: var(--btn-fg);
+  border-color: transparent;
+}
+#\35 .btn.btn-rosa:hover,
+#\35 .btn.btn-rosa:focus{
+  background-color: var(--rosa-600);
+}
+
+/* Icono del sobre (colores) */
+#\35 .sobre-icon svg{ display:block; }
+#\35 .sobre-icon .env{ fill:#ffffff; stroke:currentColor; stroke-width:.8; }
+#\35 .sobre-icon .flap{ fill:none; stroke:currentColor; stroke-width:.8; }
+#\35 .sobre-icon .heart{ fill:var(--rosa); }
+
+/* Texto del botón */
+#\35 .sobre-texto{
+  font-weight:600;
+}
+
+/* Panel colapsable con animación suave (altura + fade + slide) */
+#\35 .sobre-datos{
+  overflow:hidden;
+  max-height:0;
+  opacity:0;
+  transform: translateY(-4px);
+  transition: max-height .45s ease, opacity .35s ease, transform .35s ease;
+  border:1px solid rgba(0,0,0,.08);
+  border-radius:10px;
+  background: rgba(0,0,0,.03);
+  padding:0 14px;              /* se expande al abrir */
+}
+#\35 .sobre-datos.is-open{
+  padding:12px 14px;
+  opacity:1;
+  transform: translateY(0);
+  /* altura dinámica con variable que setea el JS */
+  max-height: var(--panel-h, 600px);
+}
+
+#\35 .sobre-item{
+  display:flex; align-items:center; gap:.5rem; margin:6px 0; flex-wrap:wrap;
+}
+
+#\35 .btn.btn-sm{
+  padding:.25rem .6rem; font-size:.85em; line-height:1.2;
+}
+
+/* Revelado suave de números */
+#\35 .reveal{ opacity:0; transition: opacity .4s ease; }
+#\35 .is-open .reveal{ opacity:1; transition-delay:.15s; }
+
+/* Modo oscuro básico */
+@media (prefers-color-scheme: dark){
+  #\35 .sobre-datos{ border-color:rgba(255,255,255,.12); background:rgba(255,255,255,.06); }
+}
+
+/* Respeta reducción de movimiento */
+@media (prefers-reduced-motion: reduce){
+  #\35 .sobre-datos{ transition:none; transform:none; }
+  #\35 .reveal{ transition:none; }
+}
+/* --- Sección #5: arreglos para el botón con icono --- */
+/* Id numérico escapado */
+#\35 .sobre-envelope.btn::before { content: none !important; } /* quita el cuadrito */
+#\35 .sobre-envelope.btn{
+  display:inline-flex; align-items:center; gap:.6rem; border:none;
+}
+
+/* Colores (ajusta si ya tienes variables) */
+:root{
+  --rosa: #e8bcbc;          /* tu rosa de botones */
+  --rosa-600: #d7a3a3;      /* hover */
+  --btn-fg: #fff;
+}
+
+/* Variante rosa (se aplica además de tu .btn) */
+#\35 .btn.btn-rosa{
+  background-color: var(--rosa);
+  color: var(--btn-fg);
+  border-color: transparent;
+}
+#\35 .btn.btn-rosa:hover,
+#\35 .btn.btn-rosa:focus{ background-color: var(--rosa-600); }
+
+/* Icono de sobre blanco */
+#\35 .sobre-icon svg{ width:22px; height:22px; display:block; }
+#\35 .sobre-icon .env{ fill:#fff; stroke:currentColor; stroke-width:.8; }
+#\35 .sobre-icon .flap{ fill:none; stroke:currentColor; stroke-width:.8; }
+#\35 .sobre-icon .heart{ fill:var(--rosa); }
+
+/* Panel colapsable con animación */
+#\35 .sobre-datos{
+  overflow:hidden; max-height:0; opacity:0; transform: translateY(-4px);
+  transition:max-height .45s ease, opacity .35s ease, transform .35s ease, padding .3s ease;
+  border:1px solid rgba(0,0,0,.08); border-radius:10px; background:rgba(0,0,0,.03);
+  padding:0 14px;
+}
+#\35 .sobre-datos.is-open{
+  padding:12px 14px; opacity:1; transform: translateY(0);
+  max-height: var(--panel-h, 600px); /* la define el JS */
+}
+/* Números que aparecen suave */
+#\35 .reveal{ opacity:0; transition:opacity .4s ease; }
+#\35 .is-open .reveal{ opacity:1; transition-delay:.15s; }
+/* Sección 5 refinada */
+#5 header { margin-bottom: 8px; }
+#5 > p {
+  margin: 0 0 14px;
+  text-align: center;
+  max-width: 42ch;
+  margin-left: auto;
+  margin-right: auto;
+  font-size: 0.95em;
+  line-height: 1.5;
+}
+
+#5 .btn-sobre.only-icon {
+  padding: 14px;
+  border-radius: 50%;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#5 .icon-envelope {
+  background: #fff;
+  color: var(--pink_accent);
+  padding: 6px;
+  border-radius: 6px;
+}
+
+#5 .sobre-datos {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(255,255,255,.85);
+  box-shadow: 0 2px 6px rgba(0,0,0,.08);
+  text-align: center;
+}
+
+#5 .sobre-datos p {
+  margin: 8px 0;
+}
+
+#5 code#cuenta-num {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border: 1px dashed var(--pink_accent);
+  border-radius: 6px;
+  background: #fff;
+}

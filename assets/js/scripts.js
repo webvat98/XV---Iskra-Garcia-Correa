@@ -148,23 +148,6 @@ $(function () {
   });
 });
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* === Injected: toggle brand colors on carta visibility === */
 document.addEventListener('DOMContentLoaded', () => {
   const target = document.querySelector('.letter');
@@ -179,160 +162,146 @@ document.addEventListener('DOMContentLoaded', () => {
   io.observe(target);
 });
 /* === End Injected === */
-
-
-/* === Section 5: Lluvia de sobres interactions (refined) === */
-document.addEventListener('DOMContentLoaded', function () {
-  const section = document.querySelector('section[id="5"] .sobre-lluvia');
+(function () {
+  const section = document.getElementById('5');
   if (!section) return;
-  const nombre = section.getAttribute('data-nombre') || 'Nombre Apellido';
-  const cuenta = section.getAttribute('data-cuenta') || '0000 0000 0000 0000';
-  const nombreEl = document.getElementById('sobre-nombre');
-  const cuentaEl = document.getElementById('cuenta-num');
-  if (nombreEl) nombreEl.textContent = nombre;
-  if (cuentaEl) cuentaEl.textContent = cuenta;
 
-  const btn = document.getElementById('btn-sobre');
-  const datos = document.getElementById('sobre-datos');
-  const copyBtn = wrapper.querySelector('.s5-copy');
+  const toggleBtn = section.querySelector('.sobre-envelope');
+  const panel = document.getElementById('sobre-datos-5');
 
-  btn?.addEventListener('click', () => {
-    btn.style.display = 'none';
-    datos.classList.add('show');
-    datos.removeAttribute('hidden');
+  function openPanel(){
+    panel.hidden = false;                          // hace visible
+    panel.style.setProperty('--panel-h', panel.scrollHeight + 'px'); // altura dinámica
+    panel.classList.add('is-open');
+    toggleBtn.setAttribute('aria-expanded','true');
+    const label = toggleBtn.querySelector('.sobre-texto');
+    if (label) label.textContent = 'Tocar para ocultar datos';
+  }
+
+  function closePanel(){
+    // fijamos altura actual para animar hacia 0
+    panel.style.setProperty('--panel-h', panel.scrollHeight + 'px');
+    requestAnimationFrame(() => {
+      panel.classList.remove('is-open');
+      panel.style.setProperty('--panel-h', '0px');
+    });
+    toggleBtn.setAttribute('aria-expanded','false');
+    const label = toggleBtn.querySelector('.sobre-texto');
+    if (label) label.textContent = 'Tocar para ver datos';
+    // al terminar la transición, ocultamos
+    const onEnd = (e)=>{
+      if (e.propertyName === 'max-height' && !panel.classList.contains('is-open')){
+        panel.hidden = true;
+        panel.removeEventListener('transitionend', onEnd);
+      }
+    };
+    panel.addEventListener('transitionend', onEnd);
+  }
+
+  if (toggleBtn && panel){
+    toggleBtn.addEventListener('click', ()=>{
+      const expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+      expanded ? closePanel() : openPanel();
+    });
+  }
+
+  // Copiar al portapapeles
+  section.querySelectorAll('[data-copy]').forEach(btn=>{
+    btn.addEventListener('click', function(){
+      const el = section.querySelector(this.getAttribute('data-copy'));
+      if (!el) return;
+      const text = (el.textContent || '').trim();
+      const doCopy = navigator.clipboard
+        ? navigator.clipboard.writeText(text)
+        : new Promise((resolve, reject)=>{
+            const ta = document.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly','');
+            ta.style.position='absolute'; ta.style.left='-9999px';
+            document.body.appendChild(ta); ta.select();
+            try{ document.execCommand('copy'); resolve(); }catch(e){ reject(e); }
+            document.body.removeChild(ta);
+          });
+      doCopy.then(()=>{
+        const original = this.textContent;
+        this.textContent = 'copiado';
+        this.disabled = true;
+        setTimeout(()=>{ this.textContent = original; this.disabled = false; }, 1600);
+      });
+    });
   });
-
-  copyBtn?.addEventListener('click', async () => {
-    const text = cuentaEl?.textContent?.trim() || '';
-    try {
-      await navigator.clipboard.writeText(text);
-      copyBtn.textContent = '¡Copiado!';
-      setTimeout(() => (copyBtn.textContent = 'Copiar número'), 1600);
-    } catch (e) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      copyBtn.textContent = '¡Copiado!';
-      setTimeout(() => (copyBtn.textContent = 'Copiar número'), 1600);
-    }
-  });
-});
-/* === End Section 5 === */
-
-
-/* === Section 5: refined interactions === */
-document.addEventListener('DOMContentLoaded', function () {
-  const wrapper = document.querySelector('section[id="5"] .sobre-lluvia');
-  if (!wrapper) return;
-
-  const nombre = wrapper.getAttribute('data-nombre') || 'Nombre Apellido';
-  const cuenta = wrapper.getAttribute('data-cuenta') || '0000 0000 0000 0000';
-  const nombreEl = document.getElementById('sobre-nombre');
-  const cuentaEl = document.getElementById('cuenta-num');
-  if (nombreEl) nombreEl.textContent = nombre;
-  if (cuentaEl) cuentaEl.textContent = cuenta;
-
-  const btn = document.getElementById('btn-sobre');
-  const datos = document.getElementById('sobre-datos');
-  const copyBtn = wrapper.querySelector('.s5-copy');
-  const lluvia = wrapper.querySelector('.envelope-rain');
-
-  // Build rain when visible
-  const makeEnvelope = () => {
-    const span = document.createElement('span');
-    span.className = 'sobre-particle';
-    const size = Math.random() * 0.8 + 0.6;
-    const left = Math.random() * 100;
-    const dur = Math.random() * 6 + 8;
-    const delay = Math.random() * 4;
-    span.style.cssText = `position:absolute; top:-10%; left:${left}%; width:calc(${size}vw + 10px); height:calc(${size*0.7}vw + 7px); opacity:${Math.random()*0.4 + 0.35}; animation: sobreFall ${dur}s linear ${delay}s infinite; transform: rotate(${Math.random()*20-10}deg);`;
-    span.innerHTML = '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor" aria-hidden="true"><path d="M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm0 2v.2l9 5.4 9-5.4V8L12 13 3 8z"/></svg>';
-    return span;
-  };
-  const ensureRain = () => {
-    if (!lluvia || lluvia.childElementCount) return;
-    const count = Math.max(14, Math.floor(window.innerWidth / 60));
-    const frag = document.createDocumentFragment();
-    for (let i=0; i<count; i++) frag.appendChild(makeEnvelope());
-    lluvia.appendChild(frag);
-  };
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(e => { if (e.isIntersecting) ensureRain(); });
-  }, { threshold: .2 });
-  io.observe(wrapper);
-
-  // Morph: hide button and show datos
-  btn?.addEventListener('click', () => {
-    if (!datos) return;
-    btn.style.transition = 'opacity .25s ease, transform .25s ease';
-    btn.style.opacity = '0';
-    btn.style.transform = 'scale(.92)';
-    setTimeout(() => { btn.style.display = 'none'; }, 250);
-    datos.removeAttribute('hidden');
-    // trigger CSS transition via class
-    requestAnimationFrame(() => datos.classList.add('show'));
-  });
-
-  // Copy account number
-  copyBtn?.addEventListener('click', async () => {
-    const text = cuentaEl?.textContent?.trim() || '';
-    try {
-      await navigator.clipboard.writeText(text);
-      copyBtn.textContent = '¡Copiado!';
-      setTimeout(() => (copyBtn.textContent = 'Copiar número'), 1600);
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      copyBtn.textContent = '¡Copiado!';
-      setTimeout(() => (copyBtn.textContent = 'Copiar número'), 1600);
-    }
-  });
-});
-
-// Keyframes + color
-(() => {
-  const style = document.createElement('style');
-  style.textContent = `
-    #5 .sobre-particle { color: var(--pink_accent); }
-    @keyframes sobreFall { 0%{ transform: translateY(-10%) rotate(0deg);} 100%{ transform: translateY(120vh) rotate(180deg);} }
-  `;
-  document.head.appendChild(style);
 })();
-/* === End Section 5 refined === */
+(function () {
+  const section = document.getElementById('5');
+  if (!section) return;
 
+  const toggleBtn = section.querySelector('.sobre-envelope');
+  const panel = document.getElementById('sobre-datos-5');
 
+  function openPanel(){
+    panel.hidden = false;
+    panel.style.setProperty('--panel-h', panel.scrollHeight + 'px');
+    panel.classList.add('is-open');
+    toggleBtn.setAttribute('aria-expanded','true');
+    const label = toggleBtn.querySelector('.sobre-texto');
+    if (label) label.textContent = 'Tocar para ocultar datos';
+  }
+  function closePanel(){
+    panel.style.setProperty('--panel-h', panel.scrollHeight + 'px');
+    requestAnimationFrame(() => {
+      panel.classList.remove('is-open');
+      panel.style.setProperty('--panel-h', '0px');
+    });
+    toggleBtn.setAttribute('aria-expanded','false');
+    const label = toggleBtn.querySelector('.sobre-texto');
+    if (label) label.textContent = 'Tocar para ver datos';
+    const onEnd = (e)=>{
+      if (e.propertyName === 'max-height' && !panel.classList.contains('is-open')){
+        panel.hidden = true;
+        panel.removeEventListener('transitionend', onEnd);
+      }
+    };
+    panel.addEventListener('transitionend', onEnd);
+  }
 
-/* --- Robust morph with forced reflow (Section 5) --- */
-document.addEventListener('DOMContentLoaded', function () {
-  const btn = document.getElementById('btn-sobre');
-  const datos = document.getElementById('sobre-datos');
-  if (!btn || !datos) return;
-  if (btn.__s5_wired) return;
-  btn.__s5_wired = true;
+  if (toggleBtn && panel){
+    toggleBtn.addEventListener('click', ()=>{
+      const expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+      expanded ? closePanel() : openPanel();
+    });
+  }
 
-  btn.addEventListener('click', () => {
-    // Fade out button
-    btn.classList.add('fade-out');
-    setTimeout(() => { btn.style.display = 'none'; }, 250);
-
-    // Prepare target
-    datos.hidden = false;     // remove display:none
-    datos.classList.remove('show');
-    datos.style.opacity = '0';
-    datos.style.transform = 'translateY(-6px)';
-
-    // Force reflow so browser registers the starting state
-    void datos.offsetWidth; // <-- key line
-
-    // Trigger the transition to the final state
-    datos.classList.add('show');
+  // Copiar al portapapeles
+  section.querySelectorAll('[data-copy]').forEach(btn=>{
+    btn.addEventListener('click', function(){
+      const el = section.querySelector(this.getAttribute('data-copy'));
+      if (!el) return;
+      const text = (el.textContent || '').trim();
+      const copy = navigator.clipboard
+        ? navigator.clipboard.writeText(text)
+        : new Promise((resolve, reject)=>{
+            const ta = document.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly','');
+            ta.style.position='absolute'; ta.style.left='-9999px';
+            document.body.appendChild(ta); ta.select();
+            try{ document.execCommand('copy'); resolve(); }catch(e){ reject(e); }
+            document.body.removeChild(ta);
+          });
+      copy.then(()=>{
+        const original = this.textContent;
+        this.textContent = 'copiado';
+        this.disabled = true;
+        setTimeout(()=>{ this.textContent = original; this.disabled = false; }, 1600);
+      });
+    });
+  });
+})();
+btn?.addEventListener('click', () => {
+  if (!datos) return;
+  btn.style.display = 'none'; // Oculta el sobre
+  datos.removeAttribute('hidden');
+  datos.style.opacity = '0';
+  requestAnimationFrame(() => {
+    datos.style.transition = 'opacity .35s ease';
+    datos.style.opacity = '1';
   });
 });
-
